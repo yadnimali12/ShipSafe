@@ -2,8 +2,8 @@
 
 ShipSafe is a deployment readiness and incident management platform built with
 the MERN stack. This repository contains separate React/Vite and Express
-applications; the current scaffold includes only a minimal frontend, an API
-health check, and optional Mongoose connection configuration.
+applications. The API provides a health check, MongoDB-backed release and
+incident models, request validation, and centralized error handling.
 
 ## Requirements
 
@@ -25,9 +25,9 @@ npm install
 ```
 
 Copy `client/.env.example` and `server/.env.example` to `.env` in their
-respective directories, then replace the placeholder values as needed. The API
-does not connect to MongoDB automatically; its connection helper must be
-explicitly called after `MONGODB_URI` is configured.
+respective directories, then replace the placeholder values as needed. Set
+`MONGODB_URI` in `server/.env` to your MongoDB Atlas connection string. The API
+connects to MongoDB before it starts listening; keep `.env` private.
 
 ## Run
 

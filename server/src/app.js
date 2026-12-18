@@ -1,9 +1,14 @@
-const express = require("express");
+import express from "express";
+import errorHandler from "./middleware/errorHandler.js";
 
 const app = express();
+
+app.use(express.json());
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-module.exports = app;
+app.use(errorHandler);
+
+export default app;

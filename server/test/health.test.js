@@ -1,8 +1,8 @@
-const assert = require("node:assert/strict");
-const { once } = require("node:events");
-const { createServer } = require("node:http");
-const test = require("node:test");
-const app = require("../src/app");
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import test from "node:test";
+import app from "../src/app.js";
 
 test("GET /api/health responds without a database connection", async () => {
   const server = createServer(app);
