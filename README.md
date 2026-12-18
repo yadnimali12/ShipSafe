@@ -48,3 +48,50 @@ npm start
 The API listens on port `5000` by default. Check its health at
 `http://localhost:5000/api/health`. To build the frontend for production, run
 `npm run build` from `client/`.
+
+## Backend API
+
+All API routes are under `/api`. JSON request bodies are validated; invalid
+input returns `400`, missing records return `404`, and lifecycle conflicts
+return `409`.
+
+### Releases
+
+| Method | Route | Description |
+| --- | --- | --- |
+| `POST` | `/api/releases` | Create a draft release (`version`, `projectName`, and optional `environment`, `description`) |
+| `GET` | `/api/releases` | List releases; optional `environment`, `status`, and `search` filters |
+| `GET` | `/api/releases/:id` | Retrieve a release |
+| `PATCH` | `/api/releases/:id` | Update release details |
+| `PATCH` | `/api/releases/:id/readiness` | Update readiness checks |
+| `POST` | `/api/releases/:id/deploy` | Record a simulated deployment |
+
+The `search` filter matches project name or version. Readiness updates accept a
+`readinessChecks` object containing any of `codeReview`, `automatedTests`,
+`databaseBackup`, `environmentConfig`, and `rollbackPlan`. The API sets status
+to `READY` only when all five checks pass; clients cannot set lifecycle status
+or deployment timestamps. Readiness checks cannot change after deployment.
+Deployment is allowed only for a `READY` release with all checks passing, and
+stores optional `deploymentNotes` and a server-generated `deployedAt`. This
+records a simulated deployment only; it does not deploy to a cloud provider.
+
+### Incidents
+
+| Method | Route | Description |
+| --- | --- | --- |
+| `POST` | `/api/incidents` | Create an incident |
+| `GET` | `/api/incidents` | List incidents; optional `severity` and `status` filters |
+| `GET` | `/api/incidents/:id` | Retrieve an incident |
+| `PATCH` | `/api/incidents/:id` | Update an incident |
+
+Incidents support `Low`, `Medium`, `High`, and `Critical` severities and
+`Open`, `Investigating`, and `Resolved` statuses. A non-empty `resolution` is
+required before resolving an incident. The API sets `resolvedAt` when an
+incident becomes resolved and clears it when reopened; clients cannot set it.
+
+### Operational dashboard
+
+`GET /api/dashboard` returns `totalReleases`, `deployedReleases`,
+`pendingReleases` (not deployed), `openIncidents`, `criticalIncidents`,
+`releaseSuccessRate` (deployed releases as a percentage of all releases, or
+zero when there are none), and `incidentCountsBySeverity` for each severity.
