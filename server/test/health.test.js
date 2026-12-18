@@ -1,22 +1,17 @@
 import assert from "node:assert/strict";
-import { once } from "node:events";
-import { createServer } from "node:http";
 import test from "node:test";
 import app from "../src/app.js";
+import { startTestServer } from "./helpers.js";
 
 test("GET /api/health responds without a database connection", async () => {
-  const server = createServer(app);
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
+  const server = await startTestServer(app);
 
   try {
-    const address = server.address();
-    const response = await fetch(`http://127.0.0.1:${address.port}/api/health`);
+    const response = await fetch(`${server.origin}/api/health`);
 
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { status: "ok" });
   } finally {
-    server.close();
-    await once(server, "close");
+    await server.close();
   }
 });
