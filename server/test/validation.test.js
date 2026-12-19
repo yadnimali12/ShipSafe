@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import errorHandler from "../src/middleware/errorHandler.js";
+import ApiError from "../src/middleware/apiError.js";
 import validateRequest from "../src/middleware/validateRequest.js";
 import { incidentSchema } from "../src/validators/incident.js";
 import { releaseSchema } from "../src/validators/release.js";
@@ -80,4 +81,22 @@ test("centralized error handling does not expose unexpected error details", () =
 
   assert.equal(response.statusCode, 500);
   assert.deepEqual(response.body, { error: "Internal server error" });
+});
+
+test("centralized error handling maps API errors and invalid Mongo IDs", () => {
+  const notFoundResponse = createResponse();
+  const invalidIdResponse = createResponse();
+
+  errorHandler(new ApiError(404, "Release not found"), {}, notFoundResponse, assert.fail);
+  errorHandler(
+    Object.assign(new Error("Cast failed"), { name: "CastError" }),
+    {},
+    invalidIdResponse,
+    assert.fail,
+  );
+
+  assert.equal(notFoundResponse.statusCode, 404);
+  assert.deepEqual(notFoundResponse.body, { error: "Release not found" });
+  assert.equal(invalidIdResponse.statusCode, 400);
+  assert.deepEqual(invalidIdResponse.body, { error: "Invalid record ID" });
 });
