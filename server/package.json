@@ -8,6 +8,7 @@
     "check": "node --check src/server.js && node --check src/app.js && node --check src/config/database.js && node --check src/models/Release.js && node --check src/models/Incident.js && node --check src/middleware/validateRequest.js && node --check src/middleware/errorHandler.js && node --check src/validators/release.js && node --check src/validators/incident.js && node --test"
   },
   "dependencies": {
+    "cors": "^2.8.6",
     "dotenv": "^16.4.7",
     "express": "^5.1.0",
     "mongoose": "^8.13.2",
