@@ -29,6 +29,11 @@ respective directories, then replace the placeholder values as needed. Set
 `MONGODB_URI` in `server/.env` to your MongoDB Atlas connection string. The API
 connects to MongoDB before it starts listening; keep `.env` private.
 
+The frontend reads `VITE_API_URL` from `client/.env`; it should be the API
+origin without the `/api` suffix. The example uses `http://localhost:5000`.
+Vite reads environment settings at startup, so restart the development server
+after changing this value.
+
 ## Run
 
 Start the frontend development server:
@@ -48,6 +53,11 @@ npm start
 The API listens on port `5000` by default. Check its health at
 `http://localhost:5000/api/health`. To build the frontend for production, run
 `npm run build` from `client/`.
+
+For local development, start the API and frontend in separate terminals. The
+frontend is available at the URL printed by Vite, and its dashboard, release
+pipeline, readiness checks, simulated deployment, and incident log use the
+API routes described below.
 
 ## Backend API
 
